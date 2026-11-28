@@ -207,6 +207,20 @@ foreach (array_merge(glob(__DIR__ . '/../*.php'), glob(__DIR__ . '/../includes/*
 }
 check('FT-09 No page puts a value straight into an SQL query (prepared statements are used)', $unsafe === []);
 
+// NFR-02 responsive and easy to use: the shared styles of the app and of the admin panel
+$app_css = (string) @file_get_contents(__DIR__ . '/../assets/css/style.css');
+$admin_css = (string) @file_get_contents(__DIR__ . '/../assets/css/admin.css');
+$admin_top = (string) @file_get_contents(__DIR__ . '/../includes/admin_header.php');
+check('NFR-02 Buttons and form fields are at least 44 px high, and help text is as large as the body text',
+    str_contains($app_css, 'min-height: 44px') && str_contains($admin_css, 'min-height: 44px') && str_contains($admin_top, 'assets/css/admin.css')
+    && preg_match('/\.form-text\s*\{\s*font-size:\s*1rem;/', $app_css) && preg_match('/\.form-text\s*\{\s*font-size:\s*1rem;/', $admin_css));
+$stacked = true;
+foreach (['index.php', 'users.php', 'admins.php'] as $file) {
+    $stacked = $stacked && str_contains((string) @file_get_contents(__DIR__ . '/../admin/' . $file), 'table-stack');
+}
+check('NFR-02 On a phone each row of the admin tables is shown as a block, so no column is cut off',
+    $stacked && str_contains($admin_css, '.table-stack td::before'));
+
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);
 

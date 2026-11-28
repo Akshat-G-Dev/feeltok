@@ -19,6 +19,6 @@ require __DIR__ . '/includes/header.php';
             </li>
         <?php endforeach; ?>
     </ul>
-    <p class="text-secondary small mb-0">Finding and adding friends comes in the next release.</p>
+    <p class="text-secondary mb-0">Finding and adding friends comes in the next release.</p>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

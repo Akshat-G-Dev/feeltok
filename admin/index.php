@@ -27,14 +27,14 @@ require __DIR__ . '/../includes/admin_header.php';
         <div class="card">
             <div class="card-header">Newest users</div>
             <div class="table-responsive">
-                <table class="table table-sm mb-0">
+                <table class="table table-sm table-stack mb-0">
                     <thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead>
                     <tbody>
                     <?php foreach ($newest as $user): ?>
                         <tr>
-                            <td><?= e($user['name']) ?></td>
-                            <td><?= e($user['email']) ?></td>
-                            <td><?= e(date('d/m/Y', strtotime($user['created_at']))) ?></td>
+                            <td data-label="Name"><?= e($user['name']) ?></td>
+                            <td data-label="Email"><?= e($user['email']) ?></td>
+                            <td data-label="Joined"><?= e(date('d/m/Y', strtotime($user['created_at']))) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

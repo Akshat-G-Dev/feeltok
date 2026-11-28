@@ -21,6 +21,16 @@ body {
     min-height: 44px;
 }
 
+.navbar-toggler {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+/* help text under a form field is as large as the body text */
+.form-text {
+    font-size: 1rem;
+}
+
 /* FT-02 welcome page */
 .welcome {
     max-width: 640px;
