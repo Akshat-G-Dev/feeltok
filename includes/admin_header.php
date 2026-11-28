@@ -14,6 +14,7 @@ $role_name = ($_SESSION['role'] ?? '') === 'super_admin' ? 'Super admin' : 'Admi
     <link rel="icon" href="<?= BASE_URL ?>/assets/img/icon.png">
     <!-- SB Admin v7.0.7 by Start Bootstrap, MIT licence (includes Bootstrap 5) -->
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/vendor/sb-admin/styles.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/admin.css">
 </head>
 <body class="sb-nav-fixed">
 <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
@@ -24,7 +25,7 @@ $role_name = ($_SESSION['role'] ?? '') === 'super_admin' ? 'Super admin' : 'Admi
     <button class="btn btn-link btn-sm text-white fs-5 order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" type="button" aria-label="Show or hide the menu">&#9776;</button>
     <div class="ms-auto me-3 d-flex align-items-center gap-3">
         <span class="text-white-50 small d-none d-sm-inline"><?= e($_SESSION['name'] ?? '') ?></span>
-        <a class="btn btn-outline-light btn-sm" href="<?= BASE_URL ?>/logout.php">Log out</a>
+        <a class="btn btn-outline-light text-nowrap d-inline-flex align-items-center" href="<?= BASE_URL ?>/logout.php">Log out</a>
     </div>
 </nav>
 <div id="layoutSidenav">

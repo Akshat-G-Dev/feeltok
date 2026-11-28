@@ -35,15 +35,15 @@ require __DIR__ . '/../includes/admin_header.php';
         <div class="card">
             <div class="card-header">Admins and the super admin</div>
             <div class="table-responsive">
-                <table class="table table-sm mb-0">
+                <table class="table table-sm table-stack mb-0">
                     <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
                     <tbody>
                     <?php foreach ($admins as $admin): ?>
                         <tr>
-                            <td><?= e($admin['name']) ?></td>
-                            <td><?= e($admin['email']) ?></td>
-                            <td><?= $admin['role'] === 'super_admin' ? 'Super admin' : 'Admin' ?></td>
-                            <td><?= e(date('d/m/Y', strtotime($admin['created_at']))) ?></td>
+                            <td data-label="Name"><?= e($admin['name']) ?></td>
+                            <td data-label="Email"><?= e($admin['email']) ?></td>
+                            <td data-label="Role"><?= $admin['role'] === 'super_admin' ? 'Super admin' : 'Admin' ?></td>
+                            <td data-label="Joined"><?= e(date('d/m/Y', strtotime($admin['created_at']))) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

@@ -1,0 +1,48 @@
+/* FeelTok admin panel on top of SB Admin: easy to use on a phone and a laptop (NFR-02) */
+
+.btn,
+.form-control {
+    min-height: 44px;
+}
+
+#sidebarToggle {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+/* help text under a form field is as large as the body text */
+.form-text {
+    font-size: 1rem;
+}
+
+@media (max-width: 575.98px) {
+    /* the name of the panel takes only the space it needs */
+    .sb-topnav .navbar-brand {
+        width: auto;
+        margin-right: 0.75rem;
+    }
+
+    /* each row of a table becomes a small block with a label on every line, so nothing is cut off */
+    .table-stack thead {
+        display: none;
+    }
+
+    .table-stack tr {
+        display: block;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .table-stack td {
+        display: flex;
+        gap: 0.5rem;
+        border: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .table-stack td::before {
+        content: attr(data-label);
+        flex: 0 0 4.5rem;
+        font-weight: 600;
+    }
+}
