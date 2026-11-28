@@ -11,12 +11,11 @@ function email_taken(mysqli $db, string $email): bool
 }
 
 // saves a new account with a hashed password; the role is "user" unless the super admin adds an admin (FT-06)
-function create_user(mysqli $db, string $name, string $email, string $password, string $story, string $role = 'user'): int
+function create_user(mysqli $db, string $name, string $email, string $password, string $role = 'user'): int
 {
     $hash = password_hash($password, PASSWORD_DEFAULT);
-    $story = $story === '' ? null : $story;
-    $stmt = $db->prepare('INSERT INTO users (name, email, password, role, story) VALUES (?, ?, ?, ?, ?)');
-    $stmt->bind_param('sssss', $name, $email, $hash, $role, $story);
+    $stmt = $db->prepare('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)');
+    $stmt->bind_param('ssss', $name, $email, $hash, $role);
     $stmt->execute();
     return $db->insert_id;
 }

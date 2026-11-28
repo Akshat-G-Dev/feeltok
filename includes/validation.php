@@ -2,7 +2,7 @@
 // FT-03 Registration checks: returns one message for each wrong field.
 require_once __DIR__ . '/users.php';
 
-function registration_errors(mysqli $db, string $name, string $email, string $password, string $story): array
+function registration_errors(mysqli $db, string $name, string $email, string $password): array
 {
     $errors = [];
     $length = mb_strlen($name);
@@ -16,9 +16,6 @@ function registration_errors(mysqli $db, string $name, string $email, string $pa
     }
     if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
         $errors['password'] = 'The password needs at least 8 characters, with a letter and a number';
-    }
-    if (mb_strlen($story) > 300) {
-        $errors['story'] = 'The story can have up to 300 characters';
     }
     return $errors;
 }

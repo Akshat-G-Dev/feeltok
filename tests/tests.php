@@ -50,19 +50,30 @@ check('FT-02 The page is set to fit the phone screen width', str_contains($page,
 
 // FT-03 registration: the checks and the saving of a new user
 require_once __DIR__ . '/../includes/validation.php';
-$errors = registration_errors($db, 'Test User', 'test.user.feeltok.test', 'Test1234', '');
+$errors = registration_errors($db, 'Test User', 'test.user.feeltok.test', 'Test1234');
 check('FT-03 An email without "@" is refused', ($errors['email'] ?? '') === 'Please enter a valid email');
-$errors = registration_errors($db, 'Test User', 'sara@feeltok.test', 'Test1234', '');
+$errors = registration_errors($db, 'Test User', 'sara@feeltok.test', 'Test1234');
 check('FT-03 An email that is already registered is refused', ($errors['email'] ?? '') === 'This email is already registered');
-$errors = registration_errors($db, 'Test User', 'test.user@feeltok.test', 'abcdefgh', '');
+$errors = registration_errors($db, 'Test User', 'test.user@feeltok.test', 'abcdefgh');
 check('FT-03 A password without a number is refused', isset($errors['password']));
-check('FT-03 Correct details pass every check', registration_errors($db, 'Test User', 'free.' . time() . '@feeltok.test', 'Test1234', '') === []);
+check('FT-03 Correct details pass every check', registration_errors($db, 'Test User', 'free.' . time() . '@feeltok.test', 'Test1234') === []);
 $db->begin_transaction();
-$new_id = create_user($db, 'Test User', 'check.' . time() . '@feeltok.test', 'Test1234', '');
+$new_id = create_user($db, 'Test User', 'check.' . time() . '@feeltok.test', 'Test1234');
 $row = $db->query("SELECT password, role FROM users WHERE id = $new_id")->fetch_assoc();
 $db->rollback();
 check('FT-03 A new user is saved with a hashed password and the role user',
     $row && $row['role'] === 'user' && password_verify('Test1234', $row['password']));
+
+// FT-38 simple registration: the page a visitor sees has only Name, Email and Password
+$saved_session = $_SESSION;
+$_SESSION = [];
+ob_start();
+include __DIR__ . '/../register.php';
+$page = ob_get_clean();
+$_SESSION = $saved_session;
+check('FT-38 The registration page has only Name, Email and Password',
+    str_contains($page, 'id="name"') && str_contains($page, 'id="email"') && str_contains($page, 'id="password"') && !str_contains($page, 'story'));
+check('FT-38 No story is saved: the users table has no story column', $db->query("SHOW COLUMNS FROM users LIKE 'story'")->num_rows === 0);
 
 // FT-04 log in: the check of the email and the password
 check('FT-04 The right email and password are accepted', (check_login($db, 'sara@feeltok.test', 'Test@1234')['role'] ?? '') === 'user');
@@ -117,7 +128,7 @@ check('FT-06 The admin panel has the SB Admin top bar and side menu',
 
 // FT-06 the super admin adds an admin
 $db->begin_transaction();
-$admin_id = create_user($db, 'Check Admin', 'check.admin.' . time() . '@feeltok.test', 'Admin1234', '', 'admin');
+$admin_id = create_user($db, 'Check Admin', 'check.admin.' . time() . '@feeltok.test', 'Admin1234', 'admin');
 $row = $db->query("SELECT password, role FROM users WHERE id = $admin_id")->fetch_assoc();
 $db->rollback();
 check('FT-06 The super admin can add an admin (role admin, hashed password)',

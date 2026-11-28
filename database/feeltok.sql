@@ -17,7 +17,6 @@ CREATE TABLE users (
     email VARCHAR(120) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role ENUM('user', 'admin', 'super_admin') NOT NULL DEFAULT 'user',
-    story VARCHAR(300) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -62,10 +61,10 @@ CREATE TABLE notifications (
 ) ENGINE=InnoDB;
 
 -- Test accounts (password: Test@1234)
-INSERT INTO users (name, email, password, role) VALUES
-('Super Admin', 'superadmin@feeltok.test', '$2y$10$rGcR6kLTxK.B9ucmYWeVu.J/EmyBKgOigpERP.Ar/EjC.IJVTB2sG', 'super_admin'),
-('Admin', 'admin@feeltok.test', '$2y$10$9FvkIZvYf18QwtMf.yMO/u.QKyAGUpmLitGi/cHC.fHxEWjYpABD6', 'admin'),
-('Sara', 'sara@feeltok.test', '$2y$10$cRBS/VNaUSzRoCzWu6HSz.9wRNESnod3lyGQadrKvAGKe3XvaH20C', 'user'),
-('Omar', 'omar@feeltok.test', '$2y$10$2KQXIl9ltbRNBpINaayzbedagdRHZEsxPf/GfR0pt8NQfZFcmqGdS', 'user'),
-('Lina', 'lina@feeltok.test', '$2y$10$WPunnPRQvaF839tDmM1eCeOFqOeXAQC9fFJPcEk9Vvo4TPYu4hBSa', 'user'),
-('Adam', 'adam@feeltok.test', '$2y$10$HSxrhMNIg6ilj9TTexI8beroRO1MrfPDpq627.EYZ.vR4qprxKnJu', 'user');
+INSERT INTO users (name, email, password, role, created_at) VALUES
+('Super Admin', 'superadmin@feeltok.test', '$2y$10$rGcR6kLTxK.B9ucmYWeVu.J/EmyBKgOigpERP.Ar/EjC.IJVTB2sG', 'super_admin', '2026-11-16 10:00:00'),
+('Admin', 'admin@feeltok.test', '$2y$10$9FvkIZvYf18QwtMf.yMO/u.QKyAGUpmLitGi/cHC.fHxEWjYpABD6', 'admin', '2026-11-16 10:00:00'),
+('Sara', 'sara@feeltok.test', '$2y$10$cRBS/VNaUSzRoCzWu6HSz.9wRNESnod3lyGQadrKvAGKe3XvaH20C', 'user', '2026-11-16 10:00:00'),
+('Omar', 'omar@feeltok.test', '$2y$10$2KQXIl9ltbRNBpINaayzbedagdRHZEsxPf/GfR0pt8NQfZFcmqGdS', 'user', '2026-11-16 10:00:00'),
+('Lina', 'lina@feeltok.test', '$2y$10$WPunnPRQvaF839tDmM1eCeOFqOeXAQC9fFJPcEk9Vvo4TPYu4hBSa', 'user', '2026-11-16 10:00:00'),
+('Adam', 'adam@feeltok.test', '$2y$10$HSxrhMNIg6ilj9TTexI8beroRO1MrfPDpq627.EYZ.vR4qprxKnJu', 'user', '2026-11-16 10:00:00');

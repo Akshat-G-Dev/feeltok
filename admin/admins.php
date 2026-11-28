@@ -14,9 +14,9 @@ $email = trim($_POST['email'] ?? '');
 $errors = [];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    $errors = registration_errors($db, $name, $email, $_POST['password'] ?? '', '');
+    $errors = registration_errors($db, $name, $email, $_POST['password'] ?? '');
     if (!$errors) {
-        create_user($db, $name, $email, $_POST['password'], '', 'admin');
+        create_user($db, $name, $email, $_POST['password'], 'admin');
         header('Location: ' . BASE_URL . '/admin/admins.php?added=1');
         exit;
     }
