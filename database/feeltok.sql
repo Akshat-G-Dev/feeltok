@@ -5,6 +5,7 @@
 CREATE DATABASE IF NOT EXISTS feeltok CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE feeltok;
 
+DROP TABLE IF EXISTS friends;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS moods;
 DROP TABLE IF EXISTS reactions;
@@ -45,7 +46,7 @@ CREATE TABLE reactions (
 CREATE TABLE moods (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
-    mood TINYINT UNSIGNED NOT NULL,
+    mood TINYINT UNSIGNED NOT NULL CHECK (mood BETWEEN 1 AND 4),
     mood_date DATE NOT NULL,
     UNIQUE KEY one_mood_per_day (user_id, mood_date),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -58,6 +59,17 @@ CREATE TABLE notifications (
     is_read TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE friends (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    sender_id INT UNSIGNED NOT NULL,
+    receiver_id INT UNSIGNED NOT NULL,
+    status ENUM('pending', 'accepted') NOT NULL DEFAULT 'pending',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY one_request_per_pair (sender_id, receiver_id),
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Test accounts (password: Test@1234)

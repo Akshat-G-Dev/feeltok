@@ -232,6 +232,19 @@ foreach (['index.php', 'users.php', 'admins.php'] as $file) {
 check('NFR-02 On a phone each row of the admin tables is shown as a block, so no column is cut off',
     $stacked && str_contains($admin_css, '.table-stack td::before'));
 
+// Database version 2 (ERD v2, Sprint 2): the friends table and moods from 1 to 4
+check("FT-35 Table 'friends' exists with one request for each pair of users",
+    $db->query("SHOW TABLES LIKE 'friends'")->num_rows === 1
+    && $db->query("SHOW INDEX FROM friends WHERE Key_name = 'one_request_per_pair'")->num_rows === 2);
+$mood_check = false;
+try {
+    $mood_check = $db->query("INSERT INTO moods (user_id, mood, mood_date) VALUES ((SELECT MIN(id) FROM users), 5, '2000-01-01')") === false;
+} catch (mysqli_sql_exception $e) {
+    $mood_check = true;
+}
+$db->query("DELETE FROM moods WHERE mood_date = '2000-01-01'");
+check('FT-13 A mood can only be 1 to 4 (four emojis)', $mood_check);
+
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);
 
