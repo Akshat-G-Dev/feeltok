@@ -213,7 +213,7 @@ $admin_css = (string) @file_get_contents(__DIR__ . '/../assets/css/admin.css');
 $admin_top = (string) @file_get_contents(__DIR__ . '/../includes/admin_header.php');
 check('NFR-02 Buttons and form fields are at least 44 px high, and help text is as large as the body text',
     str_contains($app_css, 'min-height: 44px') && str_contains($admin_css, 'min-height: 44px') && str_contains($admin_top, 'assets/css/admin.css')
-    && str_contains($app_css, ".form-text {\n    font-size: 1rem;") && str_contains($admin_css, ".form-text {\n    font-size: 1rem;"));
+    && preg_match('/\.form-text\s*\{\s*font-size:\s*1rem;/', $app_css) && preg_match('/\.form-text\s*\{\s*font-size:\s*1rem;/', $admin_css));
 $stacked = true;
 foreach (['index.php', 'users.php', 'admins.php'] as $file) {
     $stacked = $stacked && str_contains((string) @file_get_contents(__DIR__ . '/../admin/' . $file), 'table-stack');
