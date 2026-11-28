@@ -1,19 +1,19 @@
 <?php
 // FT-03 Registration: a new user creates an account and is logged in.
-require __DIR__ . '/includes/auth.php';
-require __DIR__ . '/includes/db.php';
-require __DIR__ . '/includes/validation.php';
+// FT-38 The form has only Name, Email and Password.
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/validation.php';
 
 $name = trim($_POST['name'] ?? '');
 $email = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
-$story = trim($_POST['story'] ?? '');
 $errors = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $errors = registration_errors($db, $name, $email, $password, $story);
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $errors = registration_errors($db, $name, $email, $password);
     if (!$errors) {
-        $id = create_user($db, $name, $email, $password, $story);
+        $id = create_user($db, $name, $email, $password);
         session_regenerate_id(true);
         $_SESSION['user_id'] = $id;
         $_SESSION['name'] = $name;
@@ -34,7 +34,6 @@ require __DIR__ . '/includes/header.php';
 [$nameClass, $nameError] = field_state($errors, 'name');
 [$emailClass, $emailError] = field_state($errors, 'email');
 [$passwordClass, $passwordError] = field_state($errors, 'password');
-[$storyClass, $storyError] = field_state($errors, 'story');
 ?>
 <div class="form-page mx-auto">
     <h1 class="h3 mb-3">Create account</h1>
@@ -51,16 +50,11 @@ require __DIR__ . '/includes/header.php';
                    value="<?= e($email) ?>" required>
             <?= $emailError ?>
         </div>
-        <div class="mb-3">
+        <div class="mb-4">
             <label for="password" class="form-label">Password</label>
             <input type="password" id="password" name="password" class="form-control<?= $passwordClass ?>" required>
             <div class="form-text">At least 8 characters, with a letter and a number.</div>
             <?= $passwordError ?>
-        </div>
-        <div class="mb-4">
-            <label for="story" class="form-label">Your story (optional)</label>
-            <textarea id="story" name="story" class="form-control<?= $storyClass ?>" rows="3" maxlength="300"><?= e($story) ?></textarea>
-            <?= $storyError ?>
         </div>
         <div class="d-grid">
             <button type="submit" class="btn btn-dark btn-lg">Create account</button>
