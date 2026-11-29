@@ -260,6 +260,20 @@ check('FT-10 The New post page has the six values to choose and a message of at 
 check('FT-10 The menu and the home page link to the New post page',
     str_contains($page, '/post.php">New post</a>') && str_contains($home, 'href="post.php" class="btn btn-dark">Share a Hi Six</a>'));
 
+// FT-10 saving a post: the checks, then one post saved and taken back (rollback)
+require_once __DIR__ . '/../includes/posts.php';
+$empty = post_errors('', '');
+check('FT-10 An empty message or no value is refused with a message',
+    ($empty['value'] ?? '') === 'Please choose a value' && ($empty['text'] ?? '') === 'Please write a message of 1 to 280 characters'
+    && isset(post_errors('Gratitude', str_repeat('a', 281))['text']));
+$db->begin_transaction();
+$post_id = create_post($db, 3, 'Gratitude', 'Test post from tests.php');
+$saved = $db->query("SELECT user_id, value, status FROM posts WHERE id = $post_id")->fetch_assoc();
+$db->rollback();
+check('FT-10 A correct post is saved with its value and its user',
+    post_errors('Gratitude', 'Thank you for your help today.') === []
+    && ($saved['user_id'] ?? 0) == 3 && ($saved['value'] ?? '') === 'Gratitude' && ($saved['status'] ?? '') === 'active');
+
 // FT-34 search for a friend, as Sara (id 3) searches
 require_once __DIR__ . '/../includes/friends.php';
 $names = array_column(search_users($db, 'ar', 3), 'name');
