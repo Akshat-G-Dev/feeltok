@@ -110,7 +110,7 @@ $four = true;
 foreach (['Maya', 'Yusuf', 'Hana', 'Karim'] as $friend) {
     $four = $four && str_contains($page, "<span>$friend</span>");
 }
-check('FT-33 The friends screen shows four friends and says that adding friends comes next', $four && str_contains($page, 'Finding and adding friends comes in the next release.'));
+check('FT-33 The friends screen shows four friends', $four);
 check('FT-33 The menu of a user has Friends', str_contains($page, '/friends.php">Friends</a>'));
 
 // FT-06 admin panel: the SB Admin layout, read as an admin sees it
@@ -259,6 +259,29 @@ check('FT-10 The New post page has the six values to choose and a message of at 
     substr_count($page, 'type="radio" class="btn-check" name="value"') === 6 && str_contains($page, 'name="text"') && str_contains($page, 'maxlength="280"'));
 check('FT-10 The menu and the home page link to the New post page',
     str_contains($page, '/post.php">New post</a>') && str_contains($home, 'href="post.php" class="btn btn-dark">Share a Hi Six</a>'));
+
+// FT-34 search for a friend, as Sara (id 3) searches
+require_once __DIR__ . '/../includes/friends.php';
+$names = array_column(search_users($db, 'ar', 3), 'name');
+$admins = array_column(search_users($db, 'Admin', 3), 'name');
+check('FT-34 A search finds users by part of the name, without myself and without the admins',
+    in_array('Omar', $names, true) && !in_array('Sara', $names, true) && !in_array('Admin', $admins, true) && !in_array('Super Admin', $admins, true));
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => 3, 'name' => 'Sara', 'role' => 'user'];
+$saved_get = $_GET;
+$_GET = ['name' => 'a'];
+ob_start();
+include __DIR__ . '/../friends.php';
+$page_one = ob_get_clean();
+$_GET = ['name' => 'Om'];
+ob_start();
+include __DIR__ . '/../friends.php';
+$page = ob_get_clean();
+$_GET = $saved_get;
+$_SESSION = $saved_session;
+check('FT-34 A search needs two letters, and each user found has a Send request button',
+    search_users($db, 'a', 3) === [] && str_contains($page_one, 'Type at least two letters.')
+    && str_contains($page, '<span class="flex-grow-1">Omar</span>') && str_contains($page, '>Send request</button>'));
 
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);
