@@ -274,6 +274,27 @@ check('FT-10 A correct post is saved with its value and its user',
     post_errors('Gratitude', 'Thank you for your help today.') === []
     && ($saved['user_id'] ?? 0) == 3 && ($saved['value'] ?? '') === 'Gratitude' && ($saved['status'] ?? '') === 'active');
 
+// FT-11 home feed: three new posts, one of them deleted, taken back at the end (rollback)
+$db->begin_transaction();
+$first = create_post($db, 4, 'Love', 'First test post from tests.php');
+$hidden = create_post($db, 4, 'Apology', 'Deleted test post from tests.php');
+$db->query("UPDATE posts SET status = 'deleted' WHERE id = $hidden");
+$newest = create_post($db, 3, 'Gratitude', 'Newest test post from tests.php');
+$feed = feed_posts($db);
+$ids = array_column($feed, 'id');
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => 5, 'name' => 'Lina', 'role' => 'user'];
+ob_start();
+include __DIR__ . '/../home.php';
+$page = ob_get_clean();
+$_SESSION = $saved_session;
+$db->rollback();
+check('FT-11 The feed shows at most 50 visible posts, newest first, without deleted posts',
+    count($feed) <= 50 && ($ids[0] ?? 0) == $newest && in_array($first, $ids) && !in_array($hidden, $ids));
+check('FT-11 Each post shows its author, its value and the time',
+    str_contains($page, 'value-badge value-gratitude">Gratitude</span>') && str_contains($page, 'Sara · just now')
+    && post_time(5, '') === '5 min ago' && post_time(150, '') === '2 h ago' && post_time(3000, '2026-11-28 10:00:00') === '28/11/2026');
+
 // FT-34 search for a friend, as Sara (id 3) searches
 require_once __DIR__ . '/../includes/friends.php';
 $names = array_column(search_users($db, 'ar', 3), 'name');
