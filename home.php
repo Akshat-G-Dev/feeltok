@@ -8,10 +8,17 @@ require_once __DIR__ . '/includes/values.php';
 // Messages are posted from FT-10 (Sprint 2); until then there are none.
 $message_count = (int) $db->query("SELECT COUNT(*) FROM posts WHERE status = 'active'")->fetch_row()[0];
 
+// FT-10 the message after a new post
+$flash = $_SESSION['flash'] ?? '';
+unset($_SESSION['flash']);
+
 $title = 'Home';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="home mx-auto">
+    <?php if ($flash): ?>
+        <div class="alert alert-success" role="status"><?= e($flash) ?></div>
+    <?php endif; ?>
     <h1 class="h3 mb-1">Hello, <?= e($_SESSION['name']) ?></h1>
     <p class="text-secondary mb-4">Welcome to FeelTok.</p>
 
