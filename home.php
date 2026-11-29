@@ -24,7 +24,10 @@ require __DIR__ . '/includes/header.php';
         <?php endforeach; ?>
     </div>
 
-    <h2 class="h6 text-uppercase text-secondary mb-3">Messages</h2>
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h6 text-uppercase text-secondary mb-0">Messages</h2>
+        <a href="post.php" class="btn btn-dark">Share a Hi Six</a>
+    </div>
     <div class="card border-0">
         <div class="card-body text-center py-5">
             <?php if ($message_count === 0): ?>

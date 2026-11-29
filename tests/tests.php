@@ -245,6 +245,21 @@ try {
 $db->query("DELETE FROM moods WHERE mood_date = '2000-01-01'");
 check('FT-13 A mood can only be 1 to 4 (four emojis)', $mood_check);
 
+// FT-10 New post page, read as Sara sees it
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => 3, 'name' => 'Sara', 'role' => 'user'];
+ob_start();
+include __DIR__ . '/../post.php';
+$page = ob_get_clean();
+ob_start();
+include __DIR__ . '/../home.php';
+$home = ob_get_clean();
+$_SESSION = $saved_session;
+check('FT-10 The New post page has the six values to choose and a message of at most 280 characters',
+    substr_count($page, 'type="radio" class="btn-check" name="value"') === 6 && str_contains($page, 'name="text"') && str_contains($page, 'maxlength="280"'));
+check('FT-10 The menu and the home page link to the New post page',
+    str_contains($page, '/post.php">New post</a>') && str_contains($home, 'href="post.php" class="btn btn-dark">Share a Hi Six</a>'));
+
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);
 
