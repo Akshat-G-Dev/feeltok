@@ -88,6 +88,17 @@ body {
     outline-offset: 2px;
 }
 
+/* FT-11 the value of each post in the feed */
+.value-badge {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    background: #f1f3f5;
+    border-left-style: solid;
+    border-left-width: 6px;
+    border-radius: 0.4rem;
+    font-weight: 600;
+}
+
 /* FT-05 home page */
 .home {
     max-width: 720px;

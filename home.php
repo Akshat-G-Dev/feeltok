@@ -1,12 +1,12 @@
 <?php
 // FT-05 Home page after log in: the greeting, the six values and the messages.
+// FT-11 Home feed: up to 50 visible posts, newest first, with the author, the value and the time.
 require_once __DIR__ . '/includes/auth.php';
 require_user(); // FT-07 an admin is sent to the admin dashboard
 require_once __DIR__ . '/includes/db.php';
-require_once __DIR__ . '/includes/values.php';
+require_once __DIR__ . '/includes/posts.php';
 
-// Messages are posted from FT-10 (Sprint 2); until then there are none.
-$message_count = (int) $db->query("SELECT COUNT(*) FROM posts WHERE status = 'active'")->fetch_row()[0];
+$posts = feed_posts($db);
 
 // FT-10 the message after a new post
 $flash = $_SESSION['flash'] ?? '';
@@ -35,12 +35,23 @@ require __DIR__ . '/includes/header.php';
         <h2 class="h6 text-uppercase text-secondary mb-0">Messages</h2>
         <a href="post.php" class="btn btn-dark">Share a Hi Six</a>
     </div>
-    <div class="card border-0">
-        <div class="card-body text-center py-5">
-            <?php if ($message_count === 0): ?>
+    <?php if (!$posts): ?>
+        <div class="card border-0">
+            <div class="card-body text-center py-5">
                 <p class="mb-0">No messages yet - share the first Hi Six!</p>
-            <?php endif; ?>
+            </div>
         </div>
-    </div>
+    <?php endif; ?>
+    <?php foreach ($posts as $post): ?>
+        <article class="card border-0 mb-3">
+            <div class="card-body">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="value-badge value-<?= array_search($post['value'], SIX_VALUES, true) ?>"><?= e($post['value']) ?></span>
+                    <span class="text-secondary"><?= e($post['name']) ?> · <?= post_time((int) $post['minutes'], $post['created_at']) ?></span>
+                </div>
+                <p class="mb-0"><?= nl2br(e($post['text'])) ?></p>
+            </div>
+        </article>
+    <?php endforeach; ?>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>
