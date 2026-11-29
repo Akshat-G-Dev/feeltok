@@ -297,6 +297,29 @@ check('FT-34 A search needs two letters, and each user found has a Send request 
     search_users($db, 'a', 3) === [] && str_contains($page_one, 'Type at least two letters.')
     && str_contains($page, '<span class="flex-grow-1">Omar</span>') && str_contains($page, '>Send request</button>'));
 
+// FT-35 send a friend request between two new test users, taken back at the end (rollback)
+$db->begin_transaction();
+$sender = create_user($db, 'Test Sender', 'sender.' . time() . '@feeltok.test', 'Test1234');
+$receiver = create_user($db, 'Test Receiver', 'receiver.' . time() . '@feeltok.test', 'Test1234');
+$sent_to = send_request($db, $sender, 'Test Sender', $receiver);
+$request = $db->query("SELECT status FROM friends WHERE sender_id = $sender AND receiver_id = $receiver")->fetch_row()[0] ?? '';
+$notified = count_rows($db, "SELECT COUNT(*) FROM notifications WHERE user_id = $receiver AND message = 'Test Sender sent you a friend request.'");
+check('FT-35 A friend request is saved as pending and the user gets a notification',
+    $sent_to === 'Test Receiver' && $request === 'pending' && $notified === 1);
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => $sender, 'name' => 'Test Sender', 'role' => 'user'];
+$saved_get = $_GET;
+$_GET = ['name' => 'Test Rec'];
+ob_start();
+include __DIR__ . '/../friends.php';
+$page = ob_get_clean();
+$_GET = $saved_get;
+$_SESSION = $saved_session;
+check('FT-35 A second request is refused and the search shows Request sent',
+    send_request($db, $sender, 'Test Sender', $receiver) === '' && send_request($db, $receiver, 'Test Receiver', $sender) === ''
+    && str_contains($page, '>Request sent</button>'));
+$db->rollback();
+
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);
 

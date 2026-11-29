@@ -1,15 +1,31 @@
 <?php
 // FT-33 Friends screen: four hard-coded friends for the first release.
 // FT-34 Search for a friend: at least two letters of a name, without myself.
+// FT-35 Send a friend request: saved as pending, the user gets a notification.
 // FT-35 and FT-36 replace the four friends with real friends from the database.
 require_once __DIR__ . '/includes/auth.php';
 require_user();
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/friends.php';
 
+$me = (int) $_SESSION['user_id'];
 $search = trim($_GET['name'] ?? '');
 $searched = isset($_GET['name']);
-$found = $searched ? search_users($db, $search, (int) $_SESSION['user_id']) : [];
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $name = send_request($db, $me, $_SESSION['name'], (int) ($_POST['receiver_id'] ?? 0));
+    if ($name !== '') {
+        $_SESSION['flash'] = "Request sent to $name.";
+    }
+    header('Location: friends.php?name=' . urlencode($search));
+    exit;
+}
+$flash = $_SESSION['flash'] ?? '';
+unset($_SESSION['flash']);
+
+$found = $searched ? search_users($db, $search, $me) : [];
+$links = friend_links($db, $me);
+$labels = ['sent' => 'Request sent', 'received' => 'Request received', 'friends' => 'Friends'];
 
 $friends = ['Maya', 'Yusuf', 'Hana', 'Karim'];
 
@@ -17,6 +33,9 @@ $title = 'Friends';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="home mx-auto">
+    <?php if ($flash): ?>
+        <div class="alert alert-success" role="status"><?= e($flash) ?></div>
+    <?php endif; ?>
     <h1 class="h3 mb-4">Friends</h1>
 
     <h2 class="h6 text-uppercase text-secondary mb-3">Find friends</h2>
@@ -36,10 +55,14 @@ require __DIR__ . '/includes/header.php';
                 <li class="list-group-item d-flex align-items-center gap-3 py-3">
                     <span class="friend-initial"><?= e(mb_substr($user['name'], 0, 1)) ?></span>
                     <span class="flex-grow-1"><?= e($user['name']) ?></span>
-                    <form method="post" action="friends.php?name=<?= urlencode($search) ?>" class="mb-0">
-                        <input type="hidden" name="receiver_id" value="<?= (int) $user['id'] ?>">
-                        <button type="submit" class="btn btn-dark">Send request</button>
-                    </form>
+                    <?php if (isset($links[$user['id']])): ?>
+                        <button type="button" class="btn btn-outline-secondary" disabled><?= $labels[$links[$user['id']]] ?></button>
+                    <?php else: ?>
+                        <form method="post" action="friends.php?name=<?= urlencode($search) ?>" class="mb-0">
+                            <input type="hidden" name="receiver_id" value="<?= (int) $user['id'] ?>">
+                            <button type="submit" class="btn btn-dark">Send request</button>
+                        </form>
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
