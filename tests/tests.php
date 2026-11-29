@@ -99,18 +99,13 @@ check('FT-05 With no messages the home page invites the user to share the first 
 check('FT-05 The menu has Home and Log out and folds under a button on a phone',
     str_contains($page, 'navbar-toggler') && str_contains($page, '/home.php">Home</a>') && str_contains($page, '/logout.php">Log out</a>'));
 
-// FT-33 friends screen, read as Sara sees it
+// FT-33 friends screen, read as Sara sees it (its four hard-coded friends were replaced by real friends in FT-36)
 $saved_session = $_SESSION;
 $_SESSION = ['user_id' => 3, 'name' => 'Sara', 'role' => 'user'];
 ob_start();
 include __DIR__ . '/../friends.php';
 $page = ob_get_clean();
 $_SESSION = $saved_session;
-$four = true;
-foreach (['Maya', 'Yusuf', 'Hana', 'Karim'] as $friend) {
-    $four = $four && str_contains($page, "<span>$friend</span>");
-}
-check('FT-33 The friends screen shows four friends', $four);
 check('FT-33 The menu of a user has Friends', str_contains($page, '/friends.php">Friends</a>'));
 
 // FT-06 admin panel: the SB Admin layout, read as an admin sees it
@@ -301,8 +296,11 @@ $names = array_column(search_users($db, 'ar', 3), 'name');
 $admins = array_column(search_users($db, 'Admin', 3), 'name');
 check('FT-34 A search finds users by part of the name, without myself and without the admins',
     in_array('Omar', $names, true) && !in_array('Sara', $names, true) && !in_array('Admin', $admins, true) && !in_array('Super Admin', $admins, true));
+// the pages are read as a new test user with no requests, taken back at the end (rollback)
+$db->begin_transaction();
+$searcher = create_user($db, 'Test Searcher', 'searcher.' . time() . '@feeltok.test', 'Test1234');
 $saved_session = $_SESSION;
-$_SESSION = ['user_id' => 3, 'name' => 'Sara', 'role' => 'user'];
+$_SESSION = ['user_id' => $searcher, 'name' => 'Test Searcher', 'role' => 'user'];
 $saved_get = $_GET;
 $_GET = ['name' => 'a'];
 ob_start();
@@ -314,6 +312,7 @@ include __DIR__ . '/../friends.php';
 $page = ob_get_clean();
 $_GET = $saved_get;
 $_SESSION = $saved_session;
+$db->rollback();
 check('FT-34 A search needs two letters, and each user found has a Send request button',
     search_users($db, 'a', 3) === [] && str_contains($page_one, 'Type at least two letters.')
     && str_contains($page, '<span class="flex-grow-1">Omar</span>') && str_contains($page, '>Send request</button>'));
@@ -340,6 +339,32 @@ check('FT-35 A second request is refused and the search shows Request sent',
     send_request($db, $sender, 'Test Sender', $receiver) === '' && send_request($db, $receiver, 'Test Receiver', $sender) === ''
     && str_contains($page, '>Request sent</button>'));
 $db->rollback();
+
+// FT-36 accept and decline, between three new test users, taken back at the end (rollback)
+$db->begin_transaction();
+$ann = create_user($db, 'Test Ann', 'ann.' . time() . '@feeltok.test', 'Test1234');
+$ben = create_user($db, 'Test Ben', 'ben.' . time() . '@feeltok.test', 'Test1234');
+$cal = create_user($db, 'Test Cal', 'cal.' . time() . '@feeltok.test', 'Test1234');
+send_request($db, $ann, 'Test Ann', $ben);
+send_request($db, $cal, 'Test Cal', $ben);
+$waiting = array_column(pending_requests($db, $ben), 'name');
+$accepted = accept_request($db, $ben, 'Test Ben', $ann);
+$declined = decline_request($db, $ben, $cal);
+$ann_notified = count_rows($db, "SELECT COUNT(*) FROM notifications WHERE user_id = $ann AND message = 'Test Ben accepted your friend request.'");
+$cal_rows = count_rows($db, "SELECT COUNT(*) FROM friends WHERE sender_id = $cal OR receiver_id = $cal");
+$ben_friends = array_column(my_friends($db, $ben), 'name');
+$ann_friends = array_column(my_friends($db, $ann), 'name');
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => $ben, 'name' => 'Test Ben', 'role' => 'user'];
+ob_start();
+include __DIR__ . '/../friends.php';
+$page = ob_get_clean();
+$_SESSION = $saved_session;
+$db->rollback();
+check('FT-36 Accept adds both users to each other\'s friends and notifies the sender',
+    $waiting === ['Test Ann', 'Test Cal'] && $accepted === 'Test Ann' && $ben_friends === ['Test Ann'] && $ann_friends === ['Test Ben'] && $ann_notified === 1);
+check('FT-36 Decline removes the request and adds nobody; My friends shows the real friends',
+    $declined && $cal_rows === 0 && str_contains($page, '<span>Test Ann</span>') && !str_contains($page, 'Maya') && !str_contains($page, '>Accept</button>'));
 
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);
