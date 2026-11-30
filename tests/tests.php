@@ -392,6 +392,31 @@ check('FT-36 Accept adds both users to each other\'s friends and notifies the se
 check('FT-36 Decline removes the request and adds nobody; My friends shows the real friends',
     $declined && $cal_rows === 0 && str_contains($page, '<span>Test Ann</span>') && !str_contains($page, 'Maya') && !str_contains($page, '>Accept</button>'));
 
+// FT-16 an admin deletes a post of a new test user with a reason, taken back at the end (rollback)
+$db->begin_transaction();
+$author = create_user($db, 'Test Author', 'author.' . time() . '@feeltok.test', 'Test1234');
+$off_topic = create_post($db, $author, 'Love', 'Test holiday message from tests.php');
+$kept = create_post($db, $author, 'Gratitude', 'Test post that stays');
+$no_reason = delete_post($db, $off_topic, ' ');
+$deleted = delete_post($db, $off_topic, 'Off topic: a holiday message');
+$row = $db->query("SELECT status, delete_reason FROM posts WHERE id = $off_topic")->fetch_assoc();
+$feed_ids = array_column(feed_posts($db), 'id');
+$told = count_rows($db, "SELECT COUNT(*) FROM notifications WHERE user_id = $author AND message = 'An admin deleted your post: Off topic: a holiday message'");
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => 2, 'name' => 'Admin', 'role' => 'admin'];
+ob_start();
+include __DIR__ . '/../admin/activity.php';
+$page = ob_get_clean();
+$_SESSION = $saved_session;
+$db->rollback();
+check('FT-16 A post deleted with a reason disappears from the feed and its author gets the reason',
+    !$no_reason && $deleted && ($row['status'] ?? '') === 'deleted' && ($row['delete_reason'] ?? '') === 'Off topic: a holiday message'
+    && !in_array($off_topic, $feed_ids) && in_array($kept, $feed_ids) && $told === 1);
+check('FT-16 The admin Activity page has a reason box and a Delete button for each post, and only admins can open it',
+    str_contains($page, 'Test post that stays') && !str_contains($page, 'Test holiday message') && str_contains($page, 'name="reason"')
+    && str_contains($page, '>Delete</button>') && str_contains($page, '/admin/activity.php">Activity</a>')
+    && str_contains(file_get_contents(__DIR__ . '/../admin/activity.php'), "require_role('admin', 'super_admin');"));
+
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);
 

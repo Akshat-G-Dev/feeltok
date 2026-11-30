@@ -51,3 +51,27 @@ function post_time(int $minutes, string $created_at): string
     }
     return date('d/m/Y', strtotime($created_at));
 }
+
+// FT-16 an admin deletes a visible post with a reason of 3-200 characters; the author gets a notification with the reason
+function delete_post(mysqli $db, int $post_id, string $reason): bool
+{
+    $reason = trim($reason);
+    if (mb_strlen($reason) < 3 || mb_strlen($reason) > 200) {
+        return false;
+    }
+    $stmt = $db->prepare("UPDATE posts SET status = 'deleted', delete_reason = ? WHERE id = ? AND status = 'active'");
+    $stmt->bind_param('si', $reason, $post_id);
+    $stmt->execute();
+    if ($stmt->affected_rows !== 1) {
+        return false;
+    }
+    $stmt = $db->prepare('SELECT user_id FROM posts WHERE id = ?');
+    $stmt->bind_param('i', $post_id);
+    $stmt->execute();
+    $author = (int) $stmt->get_result()->fetch_row()[0];
+    $message = 'An admin deleted your post: ' . $reason;
+    $stmt = $db->prepare('INSERT INTO notifications (user_id, message) VALUES (?, ?)');
+    $stmt->bind_param('is', $author, $message);
+    $stmt->execute();
+    return true;
+}

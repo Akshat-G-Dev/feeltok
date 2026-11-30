@@ -36,6 +36,7 @@ $role_name = ($_SESSION['role'] ?? '') === 'super_admin' ? 'Super admin' : 'Admi
                     <div class="sb-sidenav-menu-heading">Admin</div>
                     <a class="nav-link" href="<?= BASE_URL ?>/admin/index.php">Dashboard</a>
                     <a class="nav-link" href="<?= BASE_URL ?>/admin/users.php">Users</a>
+                    <a class="nav-link" href="<?= BASE_URL ?>/admin/activity.php">Activity</a>
                     <?php if (($_SESSION['role'] ?? '') === 'super_admin'): ?>
                         <a class="nav-link" href="<?= BASE_URL ?>/admin/admins.php">Admins</a>
                     <?php endif; ?>
