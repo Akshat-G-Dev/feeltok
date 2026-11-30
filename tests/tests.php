@@ -290,6 +290,32 @@ check('FT-11 Each post shows its author, its value and the time',
     str_contains($page, 'value-badge value-gratitude">Gratitude</span>') && str_contains($page, 'Sara · just now')
     && post_time(5, '') === '5 min ago' && post_time(150, '') === '2 h ago' && post_time(3000, '2026-11-28 10:00:00') === '28/11/2026');
 
+// FT-12 reactions between two new test users, taken back at the end (rollback)
+require_once __DIR__ . '/../includes/reactions.php';
+$db->begin_transaction();
+$poster = create_user($db, 'Test Poster', 'poster.' . time() . '@feeltok.test', 'Test1234');
+$fan = create_user($db, 'Test Fan', 'fan.' . time() . '@feeltok.test', 'Test1234');
+$post_id = create_post($db, $poster, 'Gratitude', 'Test post for reactions');
+react($db, $fan, 'Test Fan', $post_id, 'Love');
+$love_after_click = post_reactions($db, $fan)[$post_id]['Love']['total'] ?? 0;
+react($db, $fan, 'Test Fan', $post_id, 'Gratitude');
+$after_change = post_reactions($db, $fan)[$post_id] ?? [];
+$fan_rows = count_rows($db, "SELECT COUNT(*) FROM reactions WHERE post_id = $post_id AND user_id = $fan");
+react($db, $poster, 'Test Poster', $post_id, 'Love');
+$poster_notes = count_rows($db, "SELECT COUNT(*) FROM notifications WHERE user_id = $poster AND message LIKE 'Test Fan reacted %'");
+$own_notes = count_rows($db, "SELECT COUNT(*) FROM notifications WHERE user_id = $poster AND message LIKE 'Test Poster reacted %'");
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => $fan, 'name' => 'Test Fan', 'role' => 'user'];
+ob_start();
+include __DIR__ . '/../home.php';
+$page = ob_get_clean();
+$_SESSION = $saved_session;
+$db->rollback();
+check('FT-12 A click adds 1 to the count, and a different emoji changes my reaction (one per post)',
+    $love_after_click === 1 && !isset($after_change['Love']) && ($after_change['Gratitude']['total'] ?? 0) === 1 && $fan_rows === 1);
+check('FT-12 Each post has the six emojis, my reaction is shown, and the author is notified (not for his own post)',
+    substr_count($page, 'name="reaction"') >= 6 && str_contains($page, 'class="btn reaction reaction-mine"') && $poster_notes === 2 && $own_notes === 0);
+
 // FT-34 search for a friend, as Sara (id 3) searches
 require_once __DIR__ . '/../includes/friends.php';
 $names = array_column(search_users($db, 'ar', 3), 'name');
