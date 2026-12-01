@@ -125,6 +125,13 @@ body {
     font-size: 1rem;
 }
 
+/* FT-14 an unread notification */
+.notification-unread {
+    background: #fff8e1;
+    border-left: 4px solid #212529;
+    font-weight: 600;
+}
+
 /* FT-05 home page */
 .home {
     max-width: 720px;

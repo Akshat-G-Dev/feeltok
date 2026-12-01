@@ -425,6 +425,29 @@ check('FT-16 The admin Activity page has a reason box and a Delete button for ea
     && str_contains($page, '>Delete</button>') && str_contains($page, '/admin/activity.php">Activity</a>')
     && str_contains(file_get_contents(__DIR__ . '/../admin/activity.php'), "require_role('admin', 'super_admin');"));
 
+// FT-14 notifications of a new test user, taken back at the end (rollback)
+require_once __DIR__ . '/../includes/notifications.php';
+$db->begin_transaction();
+$reader = create_user($db, 'Test Reader', 'reader.' . time() . '@feeltok.test', 'Test1234');
+$db->query("INSERT INTO notifications (user_id, message, is_read, created_at) VALUES
+    ($reader, 'Test old note', 1, NOW() - INTERVAL 2 HOUR),
+    ($reader, 'Test middle note', 0, NOW() - INTERVAL 1 HOUR),
+    ($reader, 'Test newest note', 0, NOW())");
+$unread_before = unread_count($db, $reader);
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => $reader, 'name' => 'Test Reader', 'role' => 'user'];
+ob_start();
+include __DIR__ . '/../notifications.php';
+$page = ob_get_clean();
+$_SESSION = $saved_session;
+$unread_after = unread_count($db, $reader);
+$db->rollback();
+check('FT-14 The Notifications page shows my notifications newest first, the unread ones highlighted, and the menu shows how many are unread',
+    $unread_before === 2 && substr_count($page, 'notification-unread') === 2
+    && strpos($page, 'Test newest note') < strpos($page, 'Test middle note') && strpos($page, 'Test middle note') < strpos($page, 'Test old note')
+    && str_contains($page, 'aria-label="2 unread">2</span>'));
+check('FT-14 After the Notifications page is opened, all notifications are marked as read', $unread_after === 0);
+
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);
 
