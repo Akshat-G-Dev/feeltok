@@ -3,6 +3,14 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/security.php';
 $title = $title ?? 'FeelTok';
+
+// FT-14 the number of unread notifications in the menu
+$unread = 0;
+if (isset($_SESSION['user_id'])) {
+    require_once __DIR__ . '/db.php';
+    require_once __DIR__ . '/notifications.php';
+    $unread = unread_count($db, (int) $_SESSION['user_id']);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,6 +40,10 @@ $title = $title ?? 'FeelTok';
                     <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/home.php">Home</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/post.php">New post</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/friends.php">Friends</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?= BASE_URL ?>/notifications.php">Notifications<?php if ($unread > 0): ?>
+                            <span class="badge rounded-pill text-bg-danger" aria-label="<?= $unread ?> unread"><?= $unread ?></span><?php endif; ?></a>
+                    </li>
                     <li class="nav-item"><a class="btn btn-outline-dark d-inline-flex align-items-center" href="<?= BASE_URL ?>/logout.php">Log out</a></li>
                 </ul>
             </div>
