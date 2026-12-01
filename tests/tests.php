@@ -290,6 +290,14 @@ check('FT-11 Each post shows its author, its value and the time',
     str_contains($page, 'value-badge value-gratitude">Gratitude</span>') && str_contains($page, 'Sara · just now')
     && post_time(5, '') === '5 min ago' && post_time(150, '') === '2 h ago' && post_time(3000, '2026-11-28 10:00:00') === '28/11/2026');
 
+// FT-17 positive content check
+check('FT-17 A message with a blocked word is refused with "Please keep FeelTok positive"',
+    (post_errors('Love', 'I hate Mondays')['text'] ?? '') === 'Please keep FeelTok positive'
+    && (post_errors('Gratitude', 'You are STUPID')['text'] ?? '') === 'Please keep FeelTok positive'
+    && (post_errors('Mindfulness', 'Please shut up and listen')['text'] ?? '') === 'Please keep FeelTok positive');
+check('FT-17 A word that only contains a blocked word is allowed',
+    post_errors('Gratitude', 'Thank you for teaching me a new skill, whatever the weather') === []);
+
 // FT-12 reactions between two new test users, taken back at the end (rollback)
 require_once __DIR__ . '/../includes/reactions.php';
 $db->begin_transaction();
