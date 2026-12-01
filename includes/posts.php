@@ -1,6 +1,8 @@
 <?php
 // FT-10 Posting a Hi Six message: the checks, and the query with a prepared statement.
+// FT-17 Positive content check: a message with a blocked word is not posted.
 require_once __DIR__ . '/values.php';
+require_once __DIR__ . '/blocked_words.php';
 
 // one message for each wrong field
 function post_errors(string $value, string $text): array
@@ -12,6 +14,8 @@ function post_errors(string $value, string $text): array
     $length = mb_strlen(trim($text));
     if ($length < 1 || $length > 280) {
         $errors['text'] = 'Please write a message of 1 to 280 characters';
+    } elseif (has_blocked_word($text)) {
+        $errors['text'] = 'Please keep FeelTok positive';
     }
     return $errors;
 }
