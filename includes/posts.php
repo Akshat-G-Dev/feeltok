@@ -41,6 +41,18 @@ function feed_posts(mysqli $db, int $limit = 50): array
     return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 
+// FT-15 the most recent posts for the admin, the deleted ones too, with their status and the reason
+function recent_posts(mysqli $db, int $limit = 20): array
+{
+    $stmt = $db->prepare("SELECT p.id, p.value, p.text, p.status, p.delete_reason, p.created_at, u.name,
+                                 TIMESTAMPDIFF(MINUTE, p.created_at, NOW()) AS minutes
+                          FROM posts p JOIN users u ON u.id = p.user_id
+                          ORDER BY p.created_at DESC, p.id DESC LIMIT ?");
+    $stmt->bind_param('i', $limit);
+    $stmt->execute();
+    return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+}
+
 // FT-11 the time of a post: "just now", "5 min ago", "2 h ago", or the date when it is older than a day
 function post_time(int $minutes, string $created_at): string
 {
