@@ -420,8 +420,8 @@ $db->rollback();
 check('FT-16 A post deleted with a reason disappears from the feed and its author gets the reason',
     !$no_reason && $deleted && ($row['status'] ?? '') === 'deleted' && ($row['delete_reason'] ?? '') === 'Off topic: a holiday message'
     && !in_array($off_topic, $feed_ids) && in_array($kept, $feed_ids) && $told === 1);
-check('FT-16 The admin Activity page has a reason box and a Delete button for each post, and only admins can open it',
-    str_contains($page, 'Test post that stays') && !str_contains($page, 'Test holiday message') && str_contains($page, 'name="reason"')
+check('FT-16 The admin Activity page has a reason box and a Delete button for each visible post, and only admins can open it',
+    str_contains($page, 'Test post that stays') && str_contains($page, 'name="reason"')
     && str_contains($page, '>Delete</button>') && str_contains($page, '/admin/activity.php">Activity</a>')
     && str_contains(file_get_contents(__DIR__ . '/../admin/activity.php'), "require_role('admin', 'super_admin');"));
 
@@ -469,6 +469,31 @@ check('FT-13 After log in a user without a mood today is asked "How is your mood
     && str_contains(file_get_contents(__DIR__ . '/../login.php'), '!has_mood_today($db'));
 check('FT-13 The mood is saved for today, and a second mood on the same day is not saved',
     $first_mood && $given && !$second_mood && count($mood_rows) === 1 && (int) $mood_rows[0][0] === 3);
+
+// FT-15 admin activity view: 21 posts of a new test user, one of them deleted, taken back at the end (rollback)
+$db->begin_transaction();
+$writer = create_user($db, 'Test Writer', 'writer.' . time() . '@feeltok.test', 'Test1234');
+$writer_posts = [];
+for ($n = 1; $n <= 21; $n++) {
+    $writer_posts[] = create_post($db, $writer, 'Love', "Test activity post $n");
+}
+delete_post($db, $writer_posts[19], 'Off topic: a test reason');
+$recent = recent_posts($db);
+$recent_ids = array_column($recent, 'id');
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => 2, 'name' => 'Admin', 'role' => 'admin'];
+ob_start();
+include __DIR__ . '/../admin/activity.php';
+$page = ob_get_clean();
+$_SESSION = $saved_session;
+$db->rollback();
+check('FT-15 The Activity page lists the 20 most recent posts, newest first, the deleted ones too',
+    count($recent) === 20 && ($recent_ids[0] ?? 0) == $writer_posts[20] && in_array($writer_posts[19], $recent_ids)
+    && !in_array($writer_posts[0], $recent_ids));
+check('FT-15 Each post shows its author, value, time and status; a deleted post shows the reason and has no Delete button',
+    str_contains($page, 'Test Writer') && str_contains($page, 'value-badge value-love">Love</span>') && str_contains($page, 'just now')
+    && substr_count($page, '>Visible</span>') === 19 && substr_count($page, 'name="reason"') === 19
+    && str_contains($page, '>Deleted</span>') && str_contains($page, 'Reason: Off topic: a test reason'));
 
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);

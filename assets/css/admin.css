@@ -15,6 +15,23 @@
     font-size: 1rem;
 }
 
+/* FT-15 the value of each post on the Activity page, in the colours of the app */
+.value-badge {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    background: #f1f3f5;
+    border-left: 6px solid #6c757d;
+    border-radius: 0.4rem;
+    font-weight: 600;
+}
+
+.value-love { border-left-color: #E0457B; }
+.value-gratitude { border-left-color: #F2A20D; }
+.value-apology { border-left-color: #6A4FD3; }
+.value-appreciation { border-left-color: #22A06B; }
+.value-mindfulness { border-left-color: #2D7FD6; }
+.value-thank-you { border-left-color: #EE6A2B; }
+
 @media (max-width: 575.98px) {
     /* the name of the panel takes only the space it needs */
     .sb-topnav .navbar-brand {
