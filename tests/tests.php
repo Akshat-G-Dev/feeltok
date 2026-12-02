@@ -448,6 +448,28 @@ check('FT-14 The Notifications page shows my notifications newest first, the unr
     && str_contains($page, 'aria-label="2 unread">2</span>'));
 check('FT-14 After the Notifications page is opened, all notifications are marked as read', $unread_after === 0);
 
+// FT-13 mood after log in: a new test user is asked, gives a mood and tries a second one on the same day, taken back at the end (rollback)
+require_once __DIR__ . '/../includes/moods.php';
+$db->begin_transaction();
+$moody = create_user($db, 'Test Moody', 'moody.' . time() . '@feeltok.test', 'Test1234');
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => $moody, 'name' => 'Test Moody', 'role' => 'user'];
+ob_start();
+include __DIR__ . '/../mood.php';
+$page = ob_get_clean();
+$_SESSION = $saved_session;
+$asked = !has_mood_today($db, $moody);
+$first_mood = save_mood($db, $moody, 3);
+$given = has_mood_today($db, $moody);
+$second_mood = save_mood($db, $moody, 1);
+$mood_rows = $db->query("SELECT mood FROM moods WHERE user_id = $moody AND mood_date = CURDATE()")->fetch_all();
+$db->rollback();
+check('FT-13 After log in a user without a mood today is asked "How is your mood today?" with four emojis',
+    $asked && str_contains($page, 'How is your mood today?') && substr_count($page, 'name="mood"') === 4
+    && str_contains(file_get_contents(__DIR__ . '/../login.php'), '!has_mood_today($db'));
+check('FT-13 The mood is saved for today, and a second mood on the same day is not saved',
+    $first_mood && $given && !$second_mood && count($mood_rows) === 1 && (int) $mood_rows[0][0] === 3);
+
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);
 

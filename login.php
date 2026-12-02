@@ -3,6 +3,7 @@
 require __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/users.php';
+require_once __DIR__ . '/includes/moods.php';
 
 if (is_logged_in()) {
     header('Location: ' . role_home());
@@ -19,7 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['name'] = $user['name'];
         $_SESSION['role'] = $user['role'];
-        header('Location: ' . role_home()); // FT-07 admins go to the admin dashboard, users to the home page
+        // FT-07 admins go to the admin dashboard, users to the home page;
+        // FT-13 a user who has not given a mood today is asked first
+        $next = has_role('user') && !has_mood_today($db, (int) $user['id']) ? BASE_URL . '/mood.php' : role_home();
+        header('Location: ' . $next);
         exit;
     }
     $error = 'Email or password is not correct';
