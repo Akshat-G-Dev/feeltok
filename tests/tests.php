@@ -470,6 +470,25 @@ check('FT-13 After log in a user without a mood today is asked "How is your mood
 check('FT-13 The mood is saved for today, and a second mood on the same day is not saved',
     $first_mood && $given && !$second_mood && count($mood_rows) === 1 && (int) $mood_rows[0][0] === 3);
 
+// FT-13 Happiness Calendar: a new test user with moods today, 3 days ago and 20 days ago, taken back at the end (rollback)
+$db->begin_transaction();
+$calendar_user = create_user($db, 'Test Calendar', 'calendar.' . time() . '@feeltok.test', 'Test1234');
+$db->query("INSERT INTO moods (user_id, mood, mood_date) VALUES ($calendar_user, 4, CURDATE()),
+            ($calendar_user, 2, CURDATE() - INTERVAL 3 DAY), ($calendar_user, 1, CURDATE() - INTERVAL 20 DAY)");
+$calendar_days = array_values(last_moods($db, $calendar_user));
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => $calendar_user, 'name' => 'Test Calendar', 'role' => 'user'];
+ob_start();
+include __DIR__ . '/../calendar.php';
+$page = ob_get_clean();
+$_SESSION = $saved_session;
+$db->rollback();
+check('FT-13 The Happiness Calendar shows the last 14 days with the mood of each day, today last',
+    count($calendar_days) === 14 && $calendar_days[13] === 4 && $calendar_days[10] === 2 && $calendar_days[0] === null
+    && substr_count($page, 'class="calendar-day') === 14 && str_contains($page, 'Super happy') && str_contains($page, 'Today'));
+check('FT-13 A mood older than 14 days is not shown, and the summary counts the days with a mood',
+    !in_array(1, $calendar_days, true) && str_contains($page, 'You gave your mood on 2 of the last 14 days'));
+
 // FT-15 admin activity view: 21 posts of a new test user, one of them deleted, taken back at the end (rollback)
 $db->begin_transaction();
 $writer = create_user($db, 'Test Writer', 'writer.' . time() . '@feeltok.test', 'Test1234');

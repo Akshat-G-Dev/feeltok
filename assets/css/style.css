@@ -161,6 +161,45 @@ body {
     line-height: 1;
 }
 
+/* FT-13 Happiness Calendar: 4 days in a row on a phone, 7 on a laptop */
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .calendar {
+        grid-template-columns: repeat(7, 1fr);
+    }
+}
+
+.calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.75rem 0.25rem;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    text-align: center;
+}
+
+.calendar-today {
+    border: 2px solid #212529;
+}
+
+.calendar-date,
+.calendar-label {
+    font-weight: 600;
+}
+
+.calendar-emoji {
+    font-size: 2rem;
+    line-height: 1.2;
+}
+
 /* FT-05 home page */
 .home {
     max-width: 720px;
