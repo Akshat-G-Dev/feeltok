@@ -514,6 +514,28 @@ check('FT-15 Each post shows its author, value, time and status; a deleted post 
     && substr_count($page, '>Visible</span>') === 19 && substr_count($page, 'name="reason"') === 19
     && str_contains($page, '>Deleted</span>') && str_contains($page, 'Reason: Off topic: a test reason'));
 
+// NFR-01 fast pages: the two indexes, and the home page built with 60 posts of a new test user, taken back at the end (rollback)
+$feed_index = $db->query("SHOW INDEX FROM posts WHERE Key_name = 'feed_order'")->num_rows;
+$unread_index = $db->query("SHOW INDEX FROM notifications WHERE Key_name = 'user_notifications'")->num_rows;
+check('NFR-01 The posts and notifications tables have indexes for the feed, the Activity page and the unread number',
+    $feed_index === 2 && $unread_index === 2);
+$db->begin_transaction();
+$busy = create_user($db, 'Test Busy', 'busy.' . time() . '@feeltok.test', 'Test1234');
+for ($n = 1; $n <= 60; $n++) {
+    create_post($db, $busy, 'Gratitude', "Test speed post $n");
+}
+$saved_session = $_SESSION;
+$_SESSION = ['user_id' => $busy, 'name' => 'Test Busy', 'role' => 'user'];
+$started = microtime(true);
+ob_start();
+include __DIR__ . '/../home.php';
+$page = ob_get_clean();
+$seconds = microtime(true) - $started;
+$_SESSION = $saved_session;
+$db->rollback();
+check('NFR-01 The home page with 50 posts is built on the server in under 1 second',
+    $seconds < 1 && substr_count($page, '<article') === 50);
+
 $passed = count(array_filter($results, fn($r) => $r[1]));
 $total = count($results);
 

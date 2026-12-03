@@ -29,6 +29,7 @@ CREATE TABLE posts (
     status ENUM('active', 'deleted') NOT NULL DEFAULT 'active',
     delete_reason VARCHAR(200) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY feed_order (status, created_at), -- NFR-01 the feed and the Activity page (newest first)
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -58,6 +59,7 @@ CREATE TABLE notifications (
     message VARCHAR(255) NOT NULL,
     is_read TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY user_notifications (user_id, is_read), -- NFR-01 the unread number in the menu of every page
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
