@@ -40,6 +40,7 @@ if (isset($_SESSION['user_id'])) {
                     <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/home.php">Home</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/post.php">New post</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/friends.php">Friends</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/calendar.php">Calendar</a></li>
                     <li class="nav-item">
                         <a class="nav-link" href="<?= BASE_URL ?>/notifications.php">Notifications<?php if ($unread > 0): ?>
                             <span class="badge rounded-pill text-bg-danger" aria-label="<?= $unread ?> unread"><?= $unread ?></span><?php endif; ?></a>
