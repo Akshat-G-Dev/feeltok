@@ -18,9 +18,9 @@ Repository: https://github.com/Akshat-G-Dev/feeltok
    cd /c/xampp/htdocs
    git clone https://github.com/Akshat-G-Dev/feeltok.git
    ```
-3. Open http://localhost/phpmyadmin, choose **Import**, select `database/feeltok.sql` and click **Import**.
+3. Open http://localhost/phpmyadmin, choose **Import**, select `database/feeltok.sql` and click **Import** (importing again resets the data to the test accounts).
 4. Open http://localhost/feeltok
-5. Open http://localhost/feeltok/tests/tests.php - every line must say **PASS**.
+5. Open http://localhost/feeltok/tests/tests.php - every line must say **PASS** (80 checks in release v2.0).
 
 ## Test accounts (prototype only)
 
@@ -32,20 +32,29 @@ Every password is `Test@1234`.
 | Admin | admin@feeltok.test |
 | User | sara@feeltok.test, omar@feeltok.test, lina@feeltok.test, adam@feeltok.test |
 
+## Releases
+
+- v1.0 (25/11/2026, end of Sprint 1): welcome page, registration, log in and log out, home page, pages for each role, the super admin adds admins, admin dashboard and Users page, basic security.
+- v2.0 (05/12/2026, end of Sprint 2): find friends, friend requests and the friends list; Hi Six posts with a value; the feed; reactions with the six value emojis; the positive content check; notifications; the daily mood question and the Happiness Calendar; the admin Activity page with deleting off-topic posts; faster pages (database indexes).
+
 ## Project structure
 
 ```
 feeltok/
 ├── index.php            welcome page
 ├── register.php         create an account
-├── login.php            log in
+├── login.php            log in (a user answers the mood question first each day)
 ├── logout.php           log out
-├── home.php             home page after log in
-├── friends.php          friends screen (hard-coded in release v1.0)
-├── admin/               admin panel (SB Admin layout)
-├── includes/            config.php, db.php, header.php, footer.php, admin_header.php, admin_footer.php, values.php, users.php, validation.php, auth.php, security.php
+├── home.php             home page with the feed and reactions
+├── post.php             write a Hi Six post
+├── friends.php          search, friend requests and friends list
+├── notifications.php    notifications
+├── mood.php             the daily mood question
+├── calendar.php         Happiness Calendar (last 14 days)
+├── admin/               admin panel (SB Admin layout): dashboard, users, admins, activity
+├── includes/            config.php, db.php, header.php, footer.php, admin_header.php, admin_footer.php, values.php, users.php, validation.php, auth.php, security.php, friends.php, posts.php, reactions.php, blocked_words.php, notifications.php, moods.php
 ├── assets/              css, images, Bootstrap, SB Admin (with its MIT licence)
-├── database/feeltok.sql tables and test accounts
+├── database/feeltok.sql tables, indexes and test accounts
 ├── tests/tests.php      automatic checks
 └── README.md
 ```
